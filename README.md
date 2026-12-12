@@ -1,53 +1,30 @@
 # Personal Library Manager
 
-A hand-written Java Swing desktop app for cataloging and lending books and magazines. The collection starts empty and lasts for the current session. Closing the window clears the collection.
+Jurel Yuman, G8
 
-## Run in IntelliJ IDEA
+This Java Swing app keeps track of books and magazines. You can add an item, edit it, or remove it after confirming. Type part of a title or an author's name to search. Select an item to borrow or return it. Double click a row to see its details and who borrowed it. The collection starts empty each time you open the app.
 
-1. Extract the ZIP. Open the LibraryManager folder in IntelliJ IDEA.
-2. Under File > Project Structure > Project, select an installed JDK 17 or newer, or use Download JDK.
-3. Open src/com/library/Main.java and click the Run triangle beside main.
+## How to run it
 
-## Use the catalog
+1. Download the project ZIP from GitHub and extract it, or clone the repository.
+2. Open the LibraryManager folder in IntelliJ IDEA.
+3. Under **File > Project Structure > Project**, choose JDK 17 or newer.
+4. Open `src/com/library/Main.java` and click the green Run button next to `main`.
 
-Choose **Add item** to enter a book or magazine. A book needs a title, author, publication year, and genre. A magazine needs a title, year, and positive issue number. Years range from 1450 through the current year.
+## Running app
 
-Search matches any part of a title or book author as you type. Select a column heading to sort. **Clear** restores the full list. Select a row to edit, delete, borrow, or return it. Double-click it or choose **Details** to see its type-specific information and current borrower.
+![Library table showing two books and the buttons for managing them](docs/screenshot.png)
 
-## Class relationships
+## Class diagram
 
-```mermaid
-classDiagram
-    Borrowable <|.. LibraryItem
-    LibraryItem <|-- Book
-    LibraryItem <|-- Magazine
-    Library "1" o-- "*" LibraryItem
-    MainFrame --> Library
-    MainFrame --> ItemForm
-    MainFrame --> ItemTableModel
-    ItemTableModel --> Library
-    class LibraryItem {
-        <<abstract>>
-        -UUID id
-        -String title
-        -int year
-        -String borrower
-        +getDetails()* String
-    }
-    class Borrowable {
-        <<interface>>
-        +borrow(String name)
-        +returnItem()
-        +isBorrowed() boolean
-    }
-```
+![Class diagram showing how the library, items, and window fit together](docs/uml.png)
 
-Library owns the collection. The table model reads directly from it. The details dialog calls getDetails() through a LibraryItem reference, so each subtype supplies its own description. Editing keeps the original item's ID and loan.
+## Project reflection
 
-## Quick checks
+One tricky part of this app is keeping track of which book someone picked. Imagine there are two books in the table. If a search hides the first book, the second book moves to the top. It still has the same place in the library. When someone clicks Edit, the program checks which library item that row points to. A good way to test this is to search for one book, change its title, and then clear the search. Only that book should have a new title.
 
-- Add two books by the same author. Search for part of the author's name in a different case. Sort by year and edit the second visible row. Clear the search and verify the intended book changed.
-- Try a blank title, blank author, decimal year, and year before 1450. Each should show an error and keep the form open for correction.
-- Borrow an item. Cancel once, then retry with a name. Edit its title, open Details to verify the borrower, then return it.
-- Add a magazine, double-click to check its issue number, and cancel a deletion before confirming it on a second attempt.
-- Click Edit with no row selected. The app should ask you to select an item.
+The class diagram helps explain how the rest works. A book and a magazine both have a title and a year. Abstraction lets the LibraryItem class describe what they have in common. Inheritance lets Book and Magazine use that code. A book adds an author and a genre. A magazine adds an issue number. When someone opens Details, the window calls the same method for either item. Each class gives its own answer. That is where the app uses polymorphism.
+
+Encapsulation shows up when someone types a year. The year is private, and the class checks a new value before saving it. If someone types 1200, the old year stays in place. The Borrowable interface lists the actions needed for a loan. Editing a title keeps the same item in the library, so its borrower stays with it.
+
+One lesson from testing is that it helps to try a mistake on purpose. Canceling a delete should leave the book on the screen. Clicking Edit with no row selected should show a message. Those small checks explain more about how the app works than adding one book and seeing it appear.
