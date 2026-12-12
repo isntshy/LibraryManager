@@ -129,7 +129,9 @@ public final class MainFrame extends JFrame {
 
     private void borrow(int index) {
         if (library.get(index).isBorrowed()) throw new IllegalStateException("This item is already borrowed.");
-        String name = JOptionPane.showInputDialog(this, "Borrower's name");
+        String name = JOptionPane.showInputDialog(this,
+                "Who is borrowing \"" + library.get(index).getTitle() + "\"?",
+                "Borrow item", JOptionPane.QUESTION_MESSAGE);
         if (name == null) return;
         library.borrow(index, name);
         model.fireTableRowsUpdated(index, index);
